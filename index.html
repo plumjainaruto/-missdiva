@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>A Letter for You</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f2f0ea;
+            --paper-color: #ffffff;
+            --text-color: #2b2b2b;
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-color);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        #login-view {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease;
+        }
+
+        .login-title {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            font-weight: 500;
+            color: #111;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #999;
+            padding: 10px;
+            text-align: center;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            width: 220px;
+            outline: none;
+            color: #111;
+            transition: 0.3s;
+        }
+        input:focus { border-bottom-color: #000; }
+
+        .btn-enter {
+            margin-top: 30px;
+            background: transparent;
+            border: 1px solid #333;
+            padding: 10px 40px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #333;
+        }
+        .btn-enter:hover { background: #333; color: #fff; }
+
+        #letter-view {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 1s ease;
+            padding-bottom: 30px;
+        }
+
+        .paper {
+            background: var(--paper-color);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 35px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+            margin-bottom: 25px;
+        }
+
+        .paper.visible { transform: translateY(0); }
+
+        @media (max-width: 480px) {
+            .paper { padding: 30px 25px; }
+            .login-title { font-size: 1.5rem; }
+        }
+
+        .photo-wrapper {
+            width: 100%;
+            height: 280px;
+            margin-bottom: 30px;
+            position: relative;
+            background-color: #fafafa;
+            border: 1px solid #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .photo-wrapper img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .letter-content {
+            font-family: 'Sarabun', sans-serif; /* เปลี่ยนฟอนต์ให้รองรับภาษาไทยสวยๆ */
+            font-size: 1.1rem;
+            line-height: 1.8; /* เพิ่มระยะห่างบรรทัดให้อ่านง่าย */
+            color: #333;
+            white-space: pre-line; /* จัดบรรทัดให้อัตโนมัติ ตัดช่องว่างเกินออก */
+            text-align: left;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        .letter-meta {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888;
+            text-align: right;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .actions {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .btn-save {
+            background: #2b2b2b;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-save:hover { background: #000; transform: translateY(-2px); }
+
+        .error { color: #b76e79; font-size: 0.8rem; margin-top: 15px; display: none; }
+        
+        .cursor {
+            display: inline-block;
+            width: 1px;
+            height: 1.2em;
+            background: #000;
+            animation: blink 1s infinite;
+            margin-left: 2px;
+            vertical-align: text-bottom;
+        }
+        @keyframes blink { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-view">
+        <div class="login-title">Private Letter</div>
+        <input type="password" id="passcode" placeholder="ENTER CODE" autocomplete="off">
+        <div id="error-msg" class="error">Incorrect Code</div>
+        <button class="btn-enter" onclick="unlock()">Unlock</button>
+    </div>
+
+    <div id="letter-view">
+        
+        <div class="paper" id="paper-card">
+            <div class="photo-wrapper">
+                <img src="IMG_20260211_223322.jpg" onerror="this.src='https://images.unsplash.com/photo-1499750310159-5b600aaf0aed?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'" alt="Memory">
+            </div>
+
+            <div class="letter-content">
+                <span id="type-area"></span><span id="cursor" class="cursor"></span>
+            </div>
+
+            <div class="letter-meta">
+                <span>Friendship</span>
+                <span id="date-stamp"></span>
+            </div>
+        </div>
+
+        <div class="actions" id="action-bar">
+            <button class="btn-save" id="save-btn" onclick="saveAsImage()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Save Image (HD)
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const CONFIG = {
+            code: 'friendship',
+            text: `ถึง นุ่น,
+
+ยินดีที่ได้รู้จักนะนุ่น เราเจอกันในงานแข่งไอนิวเจนจำได้ไหม
+ตอนแรกที่เจอกันเรานึกว่า มว.
+เราชอบไอเดียที่ทาแผลทานตะวันมากๆ 🌻
+
+นุ่นเป็นคนที่คุยด้วยแล้วสนุกมากกก และเป็นคนเฟรนลี่
+Congratulations นะ ขอให้ทำความฝันสำเร็จ
+ไม่ว่านุ่นจะทำอะไรขอให้สมหวัง เราอยู่ข้างนุ่นเสมอ
+
+ขอให้มีความสุขมากๆ ยิ้มเยอะๆ และกินข้าวอร่อยๆ
+ไว้เจอกันมหาลัยนะ 😊
+
+คิดถึงเสมอ,
+จาก... มุดดี้สุดหล่อออ.`
+        };
+
+        function unlock() {
+            const input = document.getElementById('passcode');
+            const loginView = document.getElementById('login-view');
+            const err = document.getElementById('error-msg');
+            
+            if(input.value.toLowerCase() === CONFIG.code) {
+                loginView.style.opacity = '0';
+                setTimeout(() => {
+                    loginView.style.display = 'none';
+                    const letterView = document.getElementById('letter-view');
+                    letterView.style.display = 'flex';
+                    setTimeout(() => {
+                        letterView.style.opacity = '1';
+                        const paper = document.querySelector('.paper');
+                        paper.classList.add('visible');
+                        setTimeout(typeWriter, 800);
+                    }, 100);
+                }, 600);
+            } else {
+                err.style.display = 'block';
+                input.value = '';
+            }
+        }
+
+        let i = 0;
+        function typeWriter() {
+            if (i < CONFIG.text.length) {
+                document.getElementById("type-area").textContent += CONFIG.text.charAt(i);
+                i++;
+                setTimeout(typeWriter, 40); 
+            } else {
+                setTimeout(() => {
+                    document.getElementById('cursor').style.display = 'none';
+                    document.getElementById('action-bar').style.opacity = '1';
+                }, 1000);
+            }
+        }
+
+        const dateOpt = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('date-stamp').innerText = new Date().toLocaleDateString('en-US', dateOpt);
+
+        function saveAsImage() {
+            const btn = document.getElementById('save-btn');
+            const originalHTML = btn.innerHTML;
+            
+            btn.innerHTML = 'Processing...';
+            btn.style.opacity = 0.7;
+            btn.disabled = true;
+
+            const element = document.getElementById('paper-card');
+            
+            html2canvas(element, {
+                scale: 4,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+                logging: false,
+                scrollY: -window.scrollY, 
+                windowWidth: document.documentElement.offsetWidth
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Memories-${Date.now()}.png`;
+                link.href = canvas.toDataURL("image/png", 1.0); 
+                link.click();
+
+                btn.innerHTML = originalHTML;
+                btn.style.opacity = 1;
+                btn.disabled = false;
+            }).catch(err => {
+                alert("เกิดข้อผิดพลาดในการบันทึกภาพ");
+                btn.innerHTML = originalHTML;
+                btn.style.opacity = 1;
+                btn.disabled = false;
+            });
+        }
+
+        document.getElementById('passcode').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') unlock();
+        });
+    </script>
+</body>
+</html>
